@@ -1,15 +1,16 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a1720"><title>Контур · Живой атлас гемодинамики</title>
-<link rel="stylesheet" href="studio.css"></head>
-<body><header class="mast"><a class="brand" href="index.html"><span class="brandmark" aria-hidden="true">∿</span><span id="brand">Контур</span></a>
-<nav><a id="casesLink" href="cases.html">Случаи</a><a id="atlasLink" href="atlas.html">Атлас</a><a id="practiceLink" href="practice.html">Практикум</a></nav>
+<link rel="icon" href="assets/kontur.svg"><link rel="stylesheet" href="studio.css"></head>
+<body><header class="mast"><a class="brand" href="index.html"><img class="contour-mark" src="assets/kontur.svg" width="32" height="32" alt=""><span id="brand">Контур</span></a>
+<nav><a href="#sceneNav" id="mechanismLink">Понять механизм</a><a id="casesLink" href="cases.html">Случаи</a><a id="atlasLink" href="atlas.html">Атлас</a><a id="practiceLink" href="practice.html">Практикум</a></nav>
 <div class="languages" role="group" aria-label="Русский / English"><button id="ru" lang="ru">RU</button><button id="en" lang="en">EN</button></div></header>
 <main><div class="intro"><p id="kicker">ИНТЕРАКТИВНЫЙ АТЛАС</p><h1 id="title">Гемодинамические интерфейсы</h1></div>
 <nav id="sceneNav" class="scene-nav" aria-label="Сцены"></nav>
 <section class="console"><div class="console-head"><div><div class="chapter" id="chapter"></div><h2 id="sceneTitle"></h2></div><button id="original" aria-pressed="false"></button></div>
-<div id="viewport" class="viewport" tabindex="0"><canvas id="art" role="img" width="1000" height="500"></canvas><img id="reference" hidden alt=""><div id="notice" role="status" hidden></div></div>
+<div id="patientPanel" hidden></div><div id="viewport" class="viewport" tabindex="0"><canvas id="art" role="img" width="1000" height="500"></canvas><img id="reference" hidden alt=""><div id="notice" role="status" hidden></div></div>
 <p id="readout"></p>
 <div class="transport"><button id="motion"></button><button id="step"></button><div class="slider-group"><div><label for="intervention" id="controlLabel"></label><output id="amount" for="intervention"></output></div><input type="range" id="intervention" min="0" max="100" step="1"></div><button id="restore"></button></div>
+<div class="tools"><button id="compare" aria-pressed="false" hidden></button><button id="capture" hidden></button><button id="endSystole" hidden></button><a href="exercises.html" id="exercise" hidden></a><a href="cases.html" id="backCase" hidden></a><button id="share"></button></div>
 </section><section class="interpretation"><div><h3 id="observe"></h3><p id="insight"></p></div><div><h3 id="experiment"></h3><p id="task"></p></div></section>
 <footer><span id="simulation"></span><a href="atlas.html" id="sources"></a></footer></main><script src="studio.js" type="module"></script></body></html>

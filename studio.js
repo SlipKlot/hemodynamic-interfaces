@@ -1,4 +1,4 @@
-import { drawHeart, cycle } from './scenes-heart.js';
+import { drawHeart, cycle, breathing } from './scenes-heart.js';
 import { drawMicro } from './scenes-micro.js';
 import { drawEcho, vtiAt } from './scenes-echo.js';
 
@@ -38,6 +38,10 @@ const labels = {
     ]
   }
 };
+import {drawLVContours} from './contour.js';
+import {showShare} from './share.js';
+import {mountPatientPanel} from './patient-panel.js';
+
 const byId = id => document.getElementById(id);
 const canvas = byId('art');
 const ctx = canvas.getContext('2d');
@@ -49,9 +53,21 @@ const images = new Map();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let lang = 'ru';
 try { lang = localStorage.getItem('kontur-language') === 'en' ? 'en' : 'ru'; } catch {}
-const initial = Number(new URL(location.href).searchParams.get('scene'));
-let scene = Number.isInteger(initial) && initial >= 1 && initial <= 6 ? initial : 1;
-let t = 0, u = scene === 6 ? 0 : .5, playing = !reduced.matches, original = false, enlarged = false;
+const params=new URL(location.href).searchParams;
+function numeric(key, fallback, min, max){
+  if(!params.has(key))return fallback;
+  const value=Number(params.get(key));
+  return Number.isFinite(value)?Math.max(min,Math.min(max,value)):fallback;
+}
+const initial=Number(params.get('scene'));
+let scene=Number.isInteger(initial)&&initial>=1&&initial<=6?initial:1;
+let t=numeric('t',0,0,scene===6?45:1e9);
+let u=scene===6?t/45:numeric('u',.5,0,1);
+let playing=!params.has('t')&&!reduced.matches, original=false, enlarged=false;
+let compare=params.get('compare')==='1',referenceU=numeric('base',0,0,1);
+let linked=params.get('case')==='venous'&&[4,6].includes(scene), patientPanel=null;
+const momentLang=params.get('lang');
+if(momentLang==='ru'||momentLang==='en'){lang=momentLang;try{localStorage.setItem('kontur-language',lang)}catch{}}
 let frame = 0, previous = null;
 const paintScene = [null, drawHeart, drawHeart, drawMicro, drawMicro, drawEcho, drawEcho];
 const buttons = Array.from({length:6}, (_,i)=>{
@@ -72,6 +88,7 @@ function loadImage(){
   return images.get(scene);
 }
 function draw(){
+  if(linked)return;
   updateReadout();
   const img = loadImage(), ready = img.complete && img.naturalWidth > 0;
   byId('notice').hidden=ready;
@@ -81,7 +98,8 @@ function draw(){
   const width=Math.round(1000*scale),height=Math.round(500*scale);
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
   ctx.save();ctx.setTransform(width/1000,0,0,height/500,0,0);
-  try { ctx.clearRect(0,0,1000,500);paintScene[scene](ctx,{scene,t,u,lang,img,w:1000,h:500}); }
+  try { ctx.clearRect(0,0,1000,500);paintScene[scene](ctx,{scene,t,u,referenceU:compare?referenceU:0,lang,img,w:1000,h:500});
+    if(scene===2&&compare)drawLVContours(ctx,{t,u,referenceU,w:1000,h:500,lang}); }
   finally { ctx.restore(); }
 }
 function updateReadout(){
@@ -103,6 +121,8 @@ function updateReadout(){
     const sec=u*45, value=vtiAt(sec);
     reading=(sec<7?tr('Исходно','Baseline'):sec<29?tr('Подъём ног','Leg elevation'):tr('Возврат','Recovery'))+' · VTI '+num(value)+tr(' см',' cm')+' (+'+Math.round((value/16-1)*100)+'%) · '+tr('Условное время','Illustrative time');
   }
+  if(scene===2&&compare)reading+=tr(' · Пунктир — исходный контур, сплошная линия — текущий',' · Dashed: reference contour, solid: current');
+  if(scene===1)reading+=' · '+(breathing(t).inspiration?tr('Вдох','Inspiration'):tr('Выдох','Expiration'));
   const node=byId('readout'), line=tr('Учебная модель','Teaching model')+' · '+reading;
   node.hidden=original;
   if(node.textContent!==line)node.textContent=line;
@@ -119,19 +139,46 @@ function updateControl(){
 function render(){
   const l=labels[lang], s=l.scenes[scene-1];
   document.documentElement.lang=lang;document.title=l.brand+' · '+s[1];
-  Object.entries({brand:l.brand,casesLink:lang==='en'?'Cases':'Случаи',atlasLink:l.atlas,practiceLink:l.practice,kicker:l.kicker,title:l.title,
+  Object.entries({brand:l.brand,casesLink:lang==='en'?'Explore a patient':'Разобрать пациента',mechanismLink:lang==='en'?'Explore a mechanism':'Понять механизм',atlasLink:l.atlas,practiceLink:lang==='en'?'Run a test':'Провести пробу',kicker:lang==='en'?'INTERACTIVE ATLAS':'ИНТЕРАКТИВНЫЙ АТЛАС',title:l.title,
     chapter:l.plate+' '+String(scene).padStart(2,'0')+' / 06',sceneTitle:s[1],original:original?l.live:l.original,
     controlLabel:s[2],restore:l.reset,observe:l.observe,experiment:l.experiment,insight:s[3],task:s[4],simulation:l.model,sources:l.sources
   }).forEach(([id,value])=>byId(id).textContent=value);
   for(const id of ['ru','en'])byId(id).setAttribute('aria-pressed',String(id===lang));
   byId('sceneNav').setAttribute('aria-label',l.nav);
-  buttons.forEach((button,i)=>{button.lastChild.textContent=l.scenes[i][0];button.setAttribute('aria-current',String(i+1===scene))});
+  buttons.forEach((button,i)=>{button.lastChild.textContent=l.scenes[i][0]+(linked&&![3,5].includes(i)?(lang==='ru'?' · атлас':' · atlas'):'');button.setAttribute('aria-current',String(i+1===scene))});
   canvas.setAttribute('aria-label',s[1]+'. '+s[3]);canvas.hidden=original;
   const ref=byId('reference');ref.hidden=!original;ref.alt=l.original+' · '+s[1];
   if(original)ref.src=loadImage().src;
   byId('original').setAttribute('aria-pressed',String(original));
   document.querySelector('.transport').hidden=original;
   zoom.textContent=enlarged?l.fit:l.zoom;zoom.setAttribute('aria-pressed',String(enlarged));viewport.classList.toggle('expanded',enlarged);
+  const tr=(ru,en)=>lang==='en'?en:ru;
+  const comparison=scene===2&&!original&&!linked;
+  byId('compare').hidden=!comparison;
+  byId('compare').textContent=tr('Наложить контуры','Overlay contours');
+  byId('compare').setAttribute('aria-pressed',String(compare));
+  byId('capture').hidden=!(comparison&&compare);
+  byId('capture').textContent=tr('Запомнить исходную нагрузку','Capture reference load')+' · '+Math.round(referenceU*100)+'%';
+  byId('endSystole').hidden=!comparison;
+  byId('endSystole').textContent=tr('К концу систолы','Go to end systole');
+  byId('share').hidden=original;
+  byId('share').textContent=tr('Поделиться кадром','Share this frame');
+  const exercise=byId('exercise');exercise.hidden=original||linked||![5,6].includes(scene);
+  exercise.href='exercises.html?exercise='+(scene===5?'rv':'angle');
+  exercise.textContent=scene===5?tr('Найти конец изгнания →','Find end of ejection →'):tr('Проверить положение датчика →','Check probe position →');
+  byId('patientPanel').hidden=!linked;viewport.hidden=linked;zoom.hidden=linked;
+  byId('original').hidden=linked;byId('readout').hidden=linked||original;
+  document.querySelector('.transport').hidden=linked||original;
+  byId('backCase').hidden=!linked;byId('backCase').href='cases.html?case=venous';
+  byId('backCase').onclick=()=>{if(linked)byId('backCase').href='cases.html?case=venous&scene='+scene+'&t='+patientPanel.getTime()};
+  byId('backCase').textContent=tr('К случаю № 6','Back to case 6');
+  if(linked){
+    byId('chapter').textContent=tr('ПАЦИЕНТ 06','PATIENT 06');
+    byId('insight').textContent=tr('При подъёме ног VTI возрастает. На венозной записи того же пациента сохраняются признаки застоя.','VTI increases during leg raising. The venous recording from the same patient shows congestion.');
+    byId('task').textContent=tr('Переключитесь между венозным оттоком и подъёмом ног. Сопоставьте результаты двух исследований.','Switch between venous outflow and leg raising. Compare the two findings.');
+    if(!patientPanel)patientPanel=mountPatientPanel(byId('patientPanel'),{caseId:'venous',scene,lang,time:t,onTimeChange:value=>{t=value}});
+    else patientPanel.update({scene,lang});
+  }
   updateControl();draw();
 }
 function animate(now){
@@ -144,11 +191,14 @@ function animate(now){
 }
 function schedule(){
   cancelAnimationFrame(frame);previous=null;
-  if(playing&&!original&&!document.hidden)frame=requestAnimationFrame(animate);
+  if(playing&&!linked&&!original&&!document.hidden)frame=requestAnimationFrame(animate);
 }
 function select(next){
-  scene=next;t=0;u=scene===6?0:.5;original=false;viewport.scrollLeft=0;
-  const url=new URL(location.href);url.searchParams.set('scene',String(scene));history.replaceState(null,'',url);
+  const keepPatient=linked&&[4,6].includes(next);
+  if(linked)t=patientPanel.getTime();
+  if(!keepPatient&&patientPanel){patientPanel.destroy();patientPanel=null;byId('patientPanel').replaceChildren()}
+  linked=keepPatient;scene=next;if(!linked)t=0;u=scene===6?0:.5;original=false;viewport.scrollLeft=0;
+  const url=new URL(location.href);url.search='';url.searchParams.set('scene',String(scene));if(linked){url.searchParams.set('case','venous');url.searchParams.set('t',t)}history.replaceState(null,'',url);
   render();schedule();
 }
 function language(next){lang=next;try{localStorage.setItem('kontur-language',lang)}catch{}render()}
@@ -162,6 +212,19 @@ byId('step').onclick=()=>{
   t+=scene===6?1:scene===3||scene===4?.25:.05;
   if(scene===6){t=Math.min(45,t);u=t/45}
   render();schedule();
+};
+byId('compare').onclick=()=>{compare=!compare;render()};
+byId('capture').onclick=()=>{referenceU=u;render()};
+byId('endSystole').onclick=()=>{playing=false;t=.84*.84;render();schedule()};
+byId('share').onclick=()=>{
+  if(linked){patientPanel.pause();t=patientPanel.getTime()}
+  playing=false;updateControl();schedule();
+  const url=new URL(location.href);url.search='';url.hash='';
+  url.searchParams.set('scene',scene);url.searchParams.set('t',String(t));url.searchParams.set('lang',lang);
+  if(linked)url.searchParams.set('case','venous');
+  else if(scene!==6)url.searchParams.set('u',String(u));
+  if(scene===2&&compare){url.searchParams.set('compare','1');url.searchParams.set('base',String(referenceU))}
+  showShare(url.href,lang);
 };
 byId('restore').onclick=()=>{t=0;u=0;playing=false;render();schedule()};
 document.addEventListener('visibilitychange',schedule);

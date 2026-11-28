@@ -19,7 +19,13 @@ const vascularCases = [
     answer: 1, rationale: ['В этом сравнении УО = КДО − КСО. Разница в 17 мл объясняется ростом КСО. Портальный спектр помогает оценить системную венозную сторону, а лёгочные признаки рассматривают отдельно.','Here SV = EDV − ESV. The 17 mL difference follows from the higher ESV. The portal waveform informs systemic venous assessment; lung findings require separate interpretation.']
   },
   {
-    id: 'venous', title: ['Системный венозный застой при правожелудочковой недостаточности','Systemic venous congestion with right ventricular failure'],
+    id: 'venous',
+    recordings: {
+      duration: 45,
+      vti: {baseline: 14, peak: 16.2, recovery: 14.1},
+      portal: {max: 30, min: 12},
+    },
+    title: ['Системный венозный застой при правожелудочковой недостаточности','Systemic venous congestion with right ventricular failure'],
     stem: ['После операции у пациента растёт масса тела, диурез снизился. Среднее АД 75 мм рт. ст. Сопоставьте данные вен и прямого выброса.','After surgery a patient gains weight and urine output falls. MAP is 75 mmHg. Compare venous findings with forward flow.'],
     findings: [
       ['ЦВД выросло с 8 до 16 мм рт. ст. при сопоставимых условиях измерения. Среднее АД почти не изменилось.','CVP rose from 8 to 16 mmHg under comparable recording conditions. MAP changed little.'],
@@ -36,3 +42,23 @@ const vascularCases = [
 ];
 
 export const cases = [...shockCases, ...vascularCases, ...obstructiveCases, ...sepsisCases];
+
+
+export const pairedCases = [
+  ['compensated-hemorrhage', 'decompensated-hemorrhage'],
+  ['venous', 'sepsis-preload'],
+  ['ards-peep', 'acute-pe'],
+  ['pressure', 'mi-lv-shock'],
+  ['sepsis-vasoplegia', 'sepsis-micro'],
+];
+
+export const peepFollowup = {
+  question: ['ЦВД выросло, а VTI снизился после повышения PEEP. Какое следующее наблюдение поможет различить снижение возврата и перегрузку ПЖ давлением?', 'CVP rose and VTI fell after increasing PEEP. Which next observation would help distinguish reduced venous return from RV pressure loading?'],
+  options: [
+    ['Ещё одно измерение ЦВД при тех же условиях.', 'One more CVP reading at the same settings.'],
+    ['Сопоставимые Эхо-петли до и после шага PEEP: размеры ПЖ, положение перегородки в конце систолы и прямой поток.', 'Matched echo loops before and after the PEEP step showing RV size, end-systolic septal shape and forward flow.'],
+    ['Только пульсоксиметрия после шага PEEP.', 'Pulse oximetry alone after the PEEP step.'],
+  ],
+  answer: 1,
+  rationale: ['Новое расширение ПЖ и систолическое уплощение перегородки поддерживают вклад нагрузки давлением. ЦВД также зависит от внутригрудного давления. Оба механизма могут сосуществовать.', 'New RV enlargement and end-systolic septal flattening support a contribution from pressure loading. Intrathoracic pressure also affects CVP. Both mechanisms can coexist.'],
+};

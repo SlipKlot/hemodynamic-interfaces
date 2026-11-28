@@ -1,6 +1,5 @@
 // Crop and path coordinates use the half-size (836 × 470.5) artboard.
 const palette = { bg:'#08151f', panel:'#10232f', text:'#eff6f7', muted:'#a6bdc6', gold:'#f4ca80', cyan:'#74d9d6' };
-const states = new WeakMap();
 
 function label(c, s, x, y, size=16, color=palette.text, bold=false) {
   c.fillStyle=color;
@@ -75,6 +74,43 @@ function tissueTile(img) {
   } catch { /* File-URL previews can block pixel reads on the locally loaded artwork. */ }
   tissueTiles.set(img,tile);return tile;
 }
+// With a severe disturbance A has a finite no-flow interval every cycle.
+// The integrated phase is continuous across pauses and cycle boundaries.
+function branchFlow(index, severity, t) {
+  const speed=.137+index*.003;
+  if(index<2)return {phase:t*speed*(1+severity*.9),density:1};
+  if(index===2) {
+    const pauseFraction=Math.max(0,(severity-.2)/.8)*.66;
+    const period=3.4, moving=period*(1-pauseFraction), elapsed=t%period;
+    const progress=Math.floor(t/period)*moving+Math.min(elapsed,moving);
+    return {phase:progress*speed, density:1, intermittent:pauseFraction>.001, paused:elapsed>=moving};
+  }
+  const remaining=Math.max(0,1-severity/(index===4?.78:.94));
+  return {phase:t*speed*remaining, density:remaining, stopped:remaining===0};
+}
+function site(c,path,f,letter,color) {
+  const [x,y]=point(path,f);
+  c.beginPath();c.arc(x,y,6.1,0,2*Math.PI);c.fillStyle='#10232f';c.fill();
+  c.lineWidth=1;c.strokeStyle=color;c.stroke();
+  c.save();c.textAlign='center';c.textBaseline='middle';
+  label(c,letter,x,y,8,color,true);c.restore();
+}
+function tracer(c,path,t,severity) {
+  const position=time=>(branchFlow(2,severity,Math.max(0,time)).phase+.42)%1;
+  const f=position(t),start=position(t-.46);
+  // A recent trajectory distinguishes movement from a stationary cell.
+  if(start<f) {
+    c.beginPath();c.lineCap='round';c.lineWidth=1.6;c.strokeStyle=palette.gold;
+    for(let j=0;j<=8;j++) {
+      const [x,y]=point(path,start+(f-start)*j/8);
+      if(j)c.lineTo(x,y);else c.moveTo(x,y);
+    }
+    c.stroke();
+  }
+  const [x,y]=point(path,f);
+  cell(c,path,f,3.5,1);
+  c.beginPath();c.arc(x,y,5.1,0,Math.PI*2);c.strokeStyle=palette.gold;c.lineWidth=1.3;c.stroke();
+}
 function capillaryPanel(c,img,x,amount,t) {
   const sx=63, sy=139, sw=303, sh=136, ww=457, hh=186, y=75;
   c.save(); c.beginPath(); c.rect(x,y,ww,hh); c.clip();
@@ -86,15 +122,12 @@ function capillaryPanel(c,img,x,amount,t) {
     c.lineJoin='round'; c.lineCap='round'; c.lineWidth=2.3;
     c.strokeStyle=i>=3?'rgba(94,52,102,.65)':'rgba(132,62,98,.48)';
     c.beginPath(); path.forEach(([a,b],j)=>j?c.lineTo(a,b):c.moveTo(a,b)); c.stroke();
-    let phase=t*(.137+i*.003),opacity=1;
-    if(i<2)phase*=1+amount*.9;
-    if(i===2) {
-      const cycle=t%3.4;
-      phase=(1-amount)*phase+amount*(Math.floor(t/3.4)*.44+Math.min(cycle,1.4)*.44/1.4);
-    }
-    if(i>=3){phase*=1-amount*.92; opacity=1-amount;}
-    if(opacity>.025) for(let n=0;n<8;n++)cell(c,path,(phase+n/8+i*.037)%1,2.35,opacity);
+    const flow=branchFlow(i,amount,t);
+    if(flow.density>.025) for(let n=0;n<8;n++)cell(c,path,(flow.phase+n/8+i*.037)%1,2.35,flow.density);
   });
+  tracer(c,capPaths[2],t,amount);
+  site(c,capPaths[2],.50,'A',palette.gold);
+  site(c,capPaths[4],.50,'B',palette.cyan);
   c.restore();
 }
 function finger(c,img,x,y,w,h,blanch) {
@@ -112,7 +145,15 @@ function micro(c,o) {
     label(c,i?(ru?'Исследуемая ткань':'Study tissue'):(ru?'Эталонная ткань':'Reference tissue'),x+10,38,21,palette.text,true);
     label(c,ru?'Среднее АД 70 мм рт. ст.':'MAP 70 mmHg',x+10,62,15,palette.cyan);
     capillaryPanel(c,img,x+10,a,t);
-    label(c,a>.55?(ru?'Быстрые, прерывистые и пустующие ветви':'Fast, intermittent and empty branches'):(ru?'Распределение капиллярного потока':'Capillary flow distribution'),x+10,286,16);
+    const branchA=branchFlow(2,a,t),branchB=branchFlow(4,a,t);
+    const aText=branchA.paused?(ru?'Прерывистый поток · пауза':'Intermittent flow · paused'):
+      branchA.intermittent?(ru?'Прерывистый поток · клетка движется':'Intermittent flow · cell moving'):
+      (ru?'Меченая клетка · непрерывный поток':'Marked cell · continuous flow');
+    const bText=branchB.stopped?(ru?'Клетки к ткани не поступают':'No red cells reach this tissue'):
+      a>.2?(ru?'Клетки поступают реже':'Red cells reach this tissue less often'):
+      (ru?'Клетки регулярно достигают ткани':'Red cells reach this tissue regularly');
+    label(c,'A   '+aText,x+10,281,15,palette.gold);
+    label(c,'B   '+bText,x+10,302,15,palette.cyan);
     const cycle=t%10, elapsed=Math.max(0,cycle-2), pressing=cycle>=.5&&cycle<2;
     const fade=cycle<.5?0:pressing?Math.min(1,(cycle-.5)/.25):Math.max(0,1-elapsed/recovery);
     finger(c,img,x+12,311,153,132,fade);
@@ -178,20 +219,18 @@ function spectrum(c,x,y,w,h,t,u,ru) {
 }
 function congestion(c,o) {
   const {t,u}=o,ru=o.lang!=='en';
-  let state=states.get(c);
-  if(!state||t<state.t)state={t,edema:0};
-  const dt=Math.min(1,Math.max(0,t-state.t));
-  state.edema+=(u-state.edema)*(1-Math.exp(-dt/(u>state.edema?13:22)));
-  state.t=t;states.set(c,state);
+  // Each frame represents a constant congestion level applied at scenario time zero.
+  // The same time and severity reproduce the tissue fluid signal in a shared still.
+  const edema=u*(-Math.expm1(-t/13));
   panel(c,15,10,581,477);panel(c,606,10,379,477);
   label(c,ru?'Капилляры и венула':'Capillaries and venule',28,42,22,palette.text,true);
   label(c,ru?'От артериального притока к венозному оттоку':'From arterial inflow to venous outflow',28,75,16,palette.muted);
-  venule(c,o,state.edema);
+  venule(c,o,edema);
   label(c,ru?'Венозное полнокровие':'Venous distension',28,327,18,palette.text,true);
   label(c,ru?'Изменение кровенаполнения · ранний ответ':'Change in filling · early response',28,353,15,palette.muted);
   label(c,ru?'Интерстициальная жидкость':'Interstitial fluid',28,394,18,palette.text,true);
-  label(c,ru?'Накопление при устойчивом застое · время ускорено':'Accumulation with sustained congestion · time compressed',28,420,15,palette.muted);
-  c.fillStyle='#2b414d';c.fillRect(29,440,540,6);c.fillStyle='#82badf';c.fillRect(29,440,540*state.edema,6);
+  label(c,ru?'Заданный застой с начала сцены · время ускорено':'Selected congestion since scene start · time compressed',28,420,15,palette.muted);
+  c.fillStyle='#2b414d';c.fillRect(29,440,540,6);c.fillStyle='#82badf';c.fillRect(29,440,540*edema,6);
   label(c,ru?'Воротная вена':'Portal vein',623,42,22,palette.text,true);
   label(c,ru?'Скорость кровотока, см/с':'Flow velocity, cm/s',623,76,16,palette.muted);
   spectrum(c,653,107,311,183,t,u,ru);

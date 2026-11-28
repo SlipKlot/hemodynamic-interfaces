@@ -1,5 +1,7 @@
 import './language.js';
-import {cases} from './case-data.js';
+import {cases, pairedCases, peepFollowup} from './case-data.js';
+import {mountPatientPanel} from './patient-panel.js';
+import {isPatientScene, samplePatient} from './patient-scene.js';
 
 const get = id => document.getElementById(id);
 const scenes = [
@@ -10,8 +12,14 @@ const scenes = [
   ['ПЖ и лёгочная артерия','RV and pulmonary artery'],
   ['Пассивный подъём ног','Passive leg raising'],
 ];
-const states = cases.map(() => ({scene:0, choice:null, submitted:false}));
-let current = 0;
+const states = cases.map(() => ({scene:0, choice:null, submitted:false, time:0, followup:null}));
+const params = new URL(location.href).searchParams;
+let current = Math.max(0,cases.findIndex(item=>item.id===params.get('case')));
+const requestedScene=Number(params.get('scene'));
+if(Number.isInteger(requestedScene) && requestedScene>=1 && requestedScene<=6)states[current].scene=requestedScene-1;
+states[current].time=samplePatient(params.get('t')).time;
+let panel=null;
+
 const languageIndex = () => document.documentElement.lang === 'en' ? 1 : 0;
 const translate = pair => pair[languageIndex()];
 
@@ -23,8 +31,63 @@ function showFinding() {
   get('finding-title').textContent = translate(scenes[index]);
   get('finding-text').textContent = translate(cases[current].findings[index]);
   const link = get('animation-link');
-  link.href = 'index.html?scene='+(index+1);
+  const caseId=cases[current].id, scene=index+1;
+  const linked=isPatientScene(caseId,scene);
+  const href=()=>{
+    const destination=new URL('index.html',location.href);
+    destination.searchParams.set('scene',scene);
+    if(linked){
+      destination.searchParams.set('case',caseId);
+      destination.searchParams.set('t',state.time.toFixed(1));
+    }
+    return destination.href;
+  };
+  link.href=href();
+  link.onclick=()=>{link.href=href()};
+  get('link-note').hidden=linked;
+  if(linked){
+    const opts={caseId,scene,lang:document.documentElement.lang,time:state.time,onTimeChange:t=>{state.time=t}};
+    if(panel)panel.update(opts);else panel=mountPatientPanel(get('patient-panel'),opts);
+    link.textContent=translate(['Открыть сцену этого пациента ↗','Open this patient’s scene ↗']);
+    return;
+  }
+  panel?.destroy();panel=null;
   link.textContent = translate(['Открыть независимую анимацию ↗','Open independent animation ↗']);
+}
+
+function showFollowup(){
+  const box=get('followup'),state=states[current];
+  box.replaceChildren();
+  if(cases[current].id!=='ards-peep'||!state.submitted)return;
+  const heading=document.createElement('h4');
+  heading.textContent=translate(peepFollowup.question);box.append(heading);
+  peepFollowup.options.forEach((pair,i)=>{
+    const label=document.createElement('label'),input=document.createElement('input');
+    label.className='option';input.type='radio';input.name='peep-followup';
+    input.checked=state.followup===i;
+    input.onchange=()=>{state.followup=i;explain()};
+    label.append(input,document.createTextNode(translate(pair)));box.append(label);
+  });
+  const message=document.createElement('p');message.setAttribute('role','status');box.append(message);
+  function explain(){
+    if(state.followup===null){message.textContent='';return}
+    message.textContent=(state.followup===peepFollowup.answer?translate(['Верно. ','Correct. ']):translate(['Проверьте, какие данные различают механизмы. ','Consider which measurements distinguish the mechanisms. ']))+translate(peepFollowup.rationale);
+  }
+  explain();
+}
+
+function showPair(){
+  const id=cases[current].id,pair=pairedCases.find(items=>items.includes(id));
+  get('paired-navigation').hidden=!pair;
+  if(!pair)return;
+  const otherId=pair.find(other=>other!==id),index=cases.findIndex(item=>item.id===otherId);
+  const link=get('paired-case');
+  link.textContent=translate(['Сравнить с парным случаем ','Compare with paired case '])+(index+1)+' →';
+  link.href='cases.html?case='+encodeURIComponent(otherId);
+  link.onclick=e=>{
+    if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();navigate(index);get('case-picker').focus();window.scrollTo(0,0);
+  };
 }
 
 function presentFeedback() {
@@ -39,6 +102,7 @@ function presentFeedback() {
     ? translate(['Верно','Correct'])
     : translate(['Верный ответ — ','Correct answer: ']) + translate(item.options[item.answer]);
   get('next').hidden = current === cases.length - 1;
+  showFollowup();
 }
 
 function render() {
@@ -54,7 +118,7 @@ function render() {
     button.onclick=()=>{state.scene=i;showFinding();};
     return button;
   }));
-  showFinding();
+  showFinding();showPair();
   get('question').textContent = translate(item.question);
   get('options').replaceChildren(...item.options.map((option,i) => {
     const label=document.createElement('label'), input=document.createElement('input');
@@ -68,7 +132,13 @@ function render() {
   presentFeedback();
 }
 
-get('case-picker').onchange=e=>{current=Number(e.target.value);render();};
+function navigate(index){
+  current=index;
+  const url=new URL(location.href);
+  url.searchParams.set('case',cases[current].id);url.searchParams.delete('scene');url.searchParams.delete('t');
+  history.replaceState(null,'',url);render();
+}
+get('case-picker').onchange=e=>navigate(Number(e.target.value));
 get('prediction').onsubmit=e=>{
   e.preventDefault();
   if(states[current].choice===null || states[current].submitted) return;
@@ -76,12 +146,12 @@ get('prediction').onsubmit=e=>{
   render();get('feedback').focus();
 };
 get('retry').onclick=()=>{
-  Object.assign(states[current],{choice:null,submitted:false});
+  Object.assign(states[current],{choice:null,submitted:false,followup:null});
   render();get('options').querySelector('input').focus();
 };
 get('next').onclick=()=>{
   if(current+1>=cases.length) return;
-  current++;render();get('case-picker').focus();window.scrollTo(0,0);
+  navigate(current+1);get('case-picker').focus();window.scrollTo(0,0);
 };
 document.addEventListener('kontur-language-change',render);
 render();

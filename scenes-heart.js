@@ -138,7 +138,114 @@ function plaque(c,x,y,w,h,str,size=10) {
   label(c,str,x+w/2,y+h/2+size*.34,size,'#eaf0ed','center');
 }
 
-function imageAnatomy(c,img,scene,phase,u,lv,ru) {
+// Two separable raster warps move the original bronchovascular markings and
+// pleural borders together. The trachea, upper lung apices and patch edges
+// remain anchored; basal excursion is larger than hilar excursion.
+const lungSurfaces = new WeakMap();
+const inspirationSeconds=1.65, breathSeconds=4.3;
+export function breathing(time) {
+  const elapsed=((time%breathSeconds)+breathSeconds)%breathSeconds;
+  const inspiration=elapsed<inspirationSeconds;
+  return {inspiration, expansion:inspiration?smooth(elapsed/inspirationSeconds):1-smooth((elapsed-inspirationSeconds)/(breathSeconds-inspirationSeconds))};
+}
+function drawBreathingLungs(c,cv,time) {
+  const x0=268, y0=32, width=238, height=181;
+  const inflate=breathing(time).expansion;
+  if(inflate<.001) return;
+  let surface=lungSurfaces.get(cv);
+  if(!surface) {
+    const buffer=document.createElement('canvas');
+    buffer.width=width*2;buffer.height=height*2;
+    surface={buffer,g:buffer.getContext('2d')};
+    lungSurfaces.set(cv,surface);
+  }
+  const {buffer,g}=surface;
+  const xKnots=[268,284,313,345,378,396,435,467,486,506];
+  const lateral=[0,-2,-7,-3,0,1,5,8,3,0];
+  const row=4;
+  for(let y=y0;y<y0+height;y+=row) {
+    const dh=Math.min(row,y0+height-y);
+    const strength=Math.min(1,Math.max(0,(y-39)/92),Math.max(0,(213-y)/29))*inflate;
+    const start=(y-y0)*2;
+    for(let i=0;i<xKnots.length-1;i++) {
+      const from=xKnots[i],to=xKnots[i+1];
+      const a=from+lateral[i]*strength,b=to+lateral[i+1]*strength;
+      g.drawImage(cv,from*2,(y-30)*2,(to-from)*2,dh*2,
+        (a-x0)*2,start,(b-a)*2+.18,dh*2);
+    }
+  }
+  const yKnots=[32,52,87,115,153,189,213], descent=[0,0,1,3,8,13,0];
+  const column=4;
+  for(let x=x0;x<x0+width;x+=column) {
+    const dw=Math.min(column,x0+width-x);
+    const lobe=Math.max(
+      Math.exp(-Math.pow((x-317)/35,2)),Math.exp(-Math.pow((x-449)/35,2))
+    );
+    const taper=Math.min(1,(x-x0)/14,(x0+width-x)/14);
+    const strength=inflate*lobe*taper;
+    for(let i=0;i<yKnots.length-1;i++) {
+      const from=yKnots[i],to=yKnots[i+1];
+      const a=from+descent[i]*strength,b=to+descent[i+1]*strength;
+      c.drawImage(buffer,(x-x0)*2,(from-y0)*2,dw*2,(to-from)*2,
+        x,a,dw+.10,b-a+.10);
+    }
+  }
+}
+
+// Landmarks trace three visible channels from the feeding arteriole (left)
+// into the collecting venule (right). Arc length keeps cell speed continuous
+// through each bifurcation. The small discs are enlarged for visibility.
+const capillaryLandmarks = [
+  [[279,304],[296,300],[312,296],[323,290],[334,283],[345,275],[357,272],[371,270],[383,272],[397,275],[409,280],[420,286],[428,293],[436,298],[453,301]],
+  [[280,305],[297,300],[311,297],[326,296],[339,301],[351,299],[364,291],[376,292],[385,294],[399,290],[411,287],[420,289],[430,295],[439,300],[454,302]],
+  [[280,311],[292,316],[306,315],[315,316],[322,321],[330,329],[340,333],[350,332],[359,335],[371,342],[383,341],[391,334],[400,330],[409,328],[417,321],[426,313],[434,305],[441,302],[454,303]],
+];
+
+function traceBranch(knots) {
+  const samples=[], lengths=[];
+  let total=0;
+  for(let i=0;i<knots.length-1;i++) {
+    const p0=knots[Math.max(0,i-1)],p1=knots[i],p2=knots[i+1],p3=knots[Math.min(knots.length-1,i+2)];
+    for(let j=0;j<6;j++) {
+      const f=j/6, f2=f*f, f3=f2*f;
+      const xy=[0,1].map(d=>.5*(2*p1[d]+(-p0[d]+p2[d])*f+
+        (2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*f2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*f3));
+      if(samples.length) total+=Math.hypot(xy[0]-samples.at(-1)[0],xy[1]-samples.at(-1)[1]);
+      samples.push(xy);lengths.push(total);
+    }
+  }
+  const last=knots.at(-1);
+  total+=Math.hypot(last[0]-samples.at(-1)[0],last[1]-samples.at(-1)[1]);
+  samples.push(last);lengths.push(total);
+  return {samples,lengths,total};
+}
+
+const capillaryBranches=capillaryLandmarks.map(traceBranch);
+function drawCapillaryCells(c,time,preload) {
+  capillaryBranches.forEach(({samples,lengths,total},branch)=>{
+    const speed=(24+preload*6)*[1,.92,.80][branch];
+    const distance=time*speed+1.1*Math.sin(tau*time/.84);
+    for(let cell=0;cell<5;cell++) {
+      const target=((distance+cell*total/5+branch*12)%total+total)%total;
+      let a=0,b=lengths.length-1;
+      while(b-a>1) {
+        const mid=(a+b)>>1;
+        if(lengths[mid]<=target) a=mid; else b=mid;
+      }
+      const f=(target-lengths[a])/(lengths[b]-lengths[a]);
+      const [x,y]=samples[a],dx=samples[b][0]-x,dy=samples[b][1]-y;
+      const along=target/total;
+      c.save();c.translate(x+f*dx,y+f*dy);c.rotate(Math.atan2(dy,dx));
+      c.fillStyle=along<.45?'#ffac8f':'#e992ae';
+      c.strokeStyle='#752c41';c.lineWidth=.72;
+      c.beginPath();c.ellipse(0,0,3.0,1.8,0,0,tau);c.fill();c.stroke();
+      c.beginPath();c.ellipse(0,0,1.28,.65,0,0,tau);c.fillStyle='#a9485b';c.fill();
+      c.restore();
+    }
+  });
+}
+
+function imageAnatomy(c,img,scene,phase,u,lv,ru,t) {
   if(!img || !img.complete || !img.naturalWidth) return;
   const {cv,area:[ox,oy,w,h]}=texture(img,scene);
   const scale=scene===1 ? 1.10 : 1.52;
@@ -171,6 +278,8 @@ function imageAnatomy(c,img,scene,phase,u,lv,ru) {
   }
   const filling=phase/.46, ejecting=(phase-.53)/.31;
   if(scene===1) {
+    drawBreathingLungs(c,cv,t);
+    drawCapillaryCells(c,t,u);
     stream(c,[[43,176],[48,217],[106,253]],filling,colors.vein);
     stream(c,[[148,161],[133,191],[161,250]],filling,colors.artery);
     stream(c,[[107,246],[86,196],[101,158]],ejecting,colors.vein);
@@ -206,7 +315,7 @@ function imageAnatomy(c,img,scene,phase,u,lv,ru) {
   c.restore();
 }
 
-function charts(c,scene,u,phase,ru) {
+function charts(c,scene,u,phase,ru,referenceU=0) {
   const x=713, y=76, width=248, height=184;
   const px=v=>x+(v-36)/111*width, py=p=>y+height-p/178*height;
   for(const p of [0,50,100,150]) {
@@ -227,7 +336,7 @@ function charts(c,scene,u,phase,ru) {
     }
     line(c,points,col,weight);
   };
-  c.save();c.setLineDash([4,5]);loop(0,'#81929a',1.5);c.restore();
+  c.save();c.setLineDash([4,5]);loop(scene===2?referenceU:0,'#81929a',1.5);c.restore();
   loop(u,colors.gold,2.5);
   const m=cycle(scene,u,phase);
   dot(c,px(m.v),py(m.p),5,'#fff1c5');
@@ -251,7 +360,7 @@ function charts(c,scene,u,phase,ru) {
   label(c,(ru?'УО  ':'SV  ')+Math.round(m.ed-m.es)+(ru?' мл':' mL'),start+widthD,450,17,colors.gold,'right');
 }
 
-export function drawHeart(ctx,{scene,t,u,lang,img,w=1000,h=500}) {
+export function drawHeart(ctx,{scene,t,u,lang,img,w=1000,h=500,referenceU=0}) {
   const c=ctx, ru=lang!=='en';
   scene=Number(scene);
   u=Math.max(0,Math.min(1,u));
@@ -260,13 +369,13 @@ export function drawHeart(ctx,{scene,t,u,lang,img,w=1000,h=500}) {
   c.fillStyle='#0a171f';c.fillRect(0,0,1000,500);
   c.fillStyle='#10212a';c.fillRect(663,12,325,475);
   const m=cycle(scene,u,phase);
-  imageAnatomy(c,img,scene,phase,u,m,ru);
+  imageAnatomy(c,img,scene,phase,u,m,ru,t);
   label(c,scene===1?(ru?'Два круга кровообращения':'Pulmonary and systemic circulation'):(ru?'Левый желудочек и аорта':'Left ventricle and aorta'),23,33,19);
   label(c,ru?'Петля давление–объём':'Pressure–volume loop',688,37,18);
   const stage=phase<.46?0:phase<.53?1:phase<.84?2:3;
   const names=ru?['Наполнение','Изоволюмическое сокращение','Изгнание','Изоволюмическое расслабление']:
     ['Filling','Isovolumic contraction','Ejection','Isovolumic relaxation'];
   label(c,names[stage],24,484,15,colors.gold);
-  charts(c,scene,u,phase,ru);
+  charts(c,scene,u,phase,ru,referenceU);
   c.restore();
 }

@@ -15,16 +15,16 @@
 <label class="case-picker"><span data-en="Select case">Выбрать случай</span><select id="case-picker"></select></label></div>
 <article aria-labelledby="case-counter"><h2 class="case-counter" id="case-counter"></h2><p class="case-stem" id="case-stem"></p>
 <section class="observations"><h3 data-en="Patient findings">Данные пациента</h3>
-<p class="note" data-en="These six observations are fixed for this case.">Шесть наблюдений заданы для этого случая.</p>
+<p class="note" data-en="Select a finding to examine the patient.">Выберите наблюдение для разбора пациента.</p>
 <div class="observation-grid">
 <nav id="finding-nav" aria-label="Наблюдения" data-en-aria="Findings"></nav>
-<div class="finding-panel" aria-live="polite"><h4 id="finding-title"></h4><p id="finding-text"></p><a id="animation-link" target="_blank" rel="noopener"></a>
-<small data-en="The illustration opens in a separate tab with its own model settings.">Иллюстрация откроется в отдельной вкладке с собственными параметрами модели.</small></div>
+<div class="finding-panel"><div aria-live="polite"><h4 id="finding-title"></h4><p id="finding-text"></p></div><div id="patient-panel"></div><a id="animation-link" target="_blank" rel="noopener"></a>
+<small id="link-note" data-en="The illustration opens in a separate tab with its own model settings.">Иллюстрация откроется в отдельной вкладке с собственными параметрами модели.</small></div>
 </div></section>
 <form id="prediction"><fieldset><legend id="question"></legend><div id="options"></div></fieldset>
 <button class="action" id="submit-prediction" type="submit" disabled data-en="Check answer">Проверить ответ</button></form>
 <section id="feedback" class="feedback" hidden aria-live="polite" tabindex="-1"><strong id="verdict"></strong><h3 id="diagnosis"></h3>
-<p id="rationale"></p><div class="feedback-actions"><button type="button" id="retry" data-en="Try again">Ответить заново</button>
+<p id="rationale"></p><div id="followup"></div><div class="feedback-actions"><button type="button" id="retry" data-en="Try again">Ответить заново</button>
 <button type="button" id="next" data-en="Next case →">Следующий случай →</button></div></section>
-</article><footer><span data-en="Fictional adult teaching cases.">Вымышленные учебные случаи у взрослых.</span><a href="https://github.com/SlipKlot/hemodynamic-interfaces/blob/main/FACULTY.md" data-en="Faculty guide and sources">Преподавателю: занятие и источники</a></footer></main>
+<p id="paired-navigation" hidden><a id="paired-case"></a></p></article><footer><span data-en="Fictional adult teaching cases.">Вымышленные учебные случаи у взрослых.</span><a href="https://github.com/SlipKlot/hemodynamic-interfaces/blob/main/FACULTY.md" data-en="Faculty guide and sources">Преподавателю: занятие и источники</a></footer></main>
 <script type="module" src="cases.js"></script></body></html>

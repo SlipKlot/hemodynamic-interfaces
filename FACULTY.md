@@ -7,7 +7,7 @@
 1. Предъявите вводную без диагноза. Попросите слушателя назвать два возможных механизма и предсказать направление изменения прямого выброса. Выберите один экран, который поможет различить механизмы.
 2. Откройте наблюдение, затем второй интерфейс по выбору слушателя. Попросите назвать величину, единицу и момент измерения. Если качество измерения сомнительно, спросите, какую запись повторить.
 3. До раскрытия ответа запишите отдельно вывод о потоке и вывод о застое. Разберите клинический вопрос. Уточните, какое дополнительное наблюдение могло бы изменить вывод.
-4. Перейдите к второму пациенту со сходным первым признаком. Попросите указать находку, благодаря которой решение изменилось. Анимации по ссылкам иллюстрируют механизмы. Числа конкретного пациента задаёт его карточка.
+4. Перейдите к второму пациенту со сходным первым признаком. Попросите указать находку, благодаря которой решение изменилось. В случае № 6 портальный допплер и проба открываются с данными этого пациента. Остальные ссылки ведут к отдельным иллюстрациям механизмов.
 
 ## Парные задания на перенос
 
@@ -25,7 +25,7 @@
 
 Start with the unlabelled presentation. Ask for two competing mechanisms and a prediction of forward stroke volume. Let the learner choose the first observation and one independent finding. Before revealing the answer, ask for separate conclusions about forward flow and congestion, and what additional measurement could change the interpretation. Finish with a second patient sharing the initial sign.
 
-Suggested contrasts are compensated versus decompensated haemorrhage, pulmonary versus systemic congestion, pulmonary embolism versus PEEP-associated RV strain, preload-responsive versus unresponsive sepsis, and persistent microvascular abnormalities versus mixed myocardial and venous dysfunction. Score method selection, measurement comparability, interpretation of forward flow and assessment of congestion separately: 0 for an incorrect conclusion, 1 after prompting, 2 for independent reasoning. Award credit for recognising an uninterpretable recording. The rubric is instructor-led. The site checks one question per case. Linked animations illustrate mechanisms independently of each patient's written values.
+Suggested contrasts are compensated versus decompensated haemorrhage, pulmonary versus systemic congestion, pulmonary embolism versus PEEP-associated RV strain, preload-responsive versus unresponsive sepsis, and persistent microvascular abnormalities versus mixed myocardial and venous dysfunction. Score method selection, measurement comparability, interpretation of forward flow and assessment of congestion separately: 0 for an incorrect conclusion, 1 after prompting, 2 for independent reasoning. Award credit for recognising an uninterpretable recording. The rubric is instructor-led. The site checks one question per case. In case 6, the portal and PLR views share the patient's observations and timeline. Other atlas illustrations demonstrate mechanisms independently.
 
 ## Клинические основания / Evidence and scope
 

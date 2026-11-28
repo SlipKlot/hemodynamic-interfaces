@@ -2,3 +2,6 @@
 .console-head>div{margin-right:auto}.console-head{justify-content:flex-end}.zoom{display:none}.transport[hidden]{display:none}@media(max-width:570px){.zoom{display:block}.viewport canvas,.viewport img{min-width:0}.viewport.expanded canvas,.viewport.expanded img{min-width:850px}.console-head{flex-wrap:wrap}.console-head>div{flex:1 1 100%}}
 
 #readout{padding:10px clamp(12px,2vw,26px);font-size:16px;color:var(--mint);border-bottom:1px solid var(--edge);font-variant-numeric:tabular-nums}
+
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px clamp(12px,2vw,26px);border-top:1px solid var(--edge)}.tools a{padding:6px;font-size:14px}.tools #share{margin-left:auto;color:var(--mint)}.tools [hidden],#viewport[hidden],#patientPanel[hidden],#readout[hidden],.console-head [hidden]{display:none}.contour-mark{flex-shrink:0}.mast nav{flex-wrap:wrap;align-items:center}
+@media(max-width:720px){.mast{flex-wrap:wrap;gap:8px;padding-block:8px}.mast nav{order:3;width:100%;justify-content:space-between;gap:8px;font-size:13px}.mast .languages{margin-left:auto}.tools #share{margin-left:0}}

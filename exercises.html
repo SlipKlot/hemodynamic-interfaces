@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Контур · Упражнения POCUS</title><link rel="stylesheet" href="exercises.css"></head>
+<body><header><a id="home" href="index.html">← Контур</a><div role="group" aria-label="Русский / English"><button id="ru" lang="ru">RU</button><button id="en" lang="en">EN</button></div></header>
+<main><nav id="tabs" aria-label="Упражнения"><a id="angleTab" href="?exercise=angle"></a><a id="rvTab" href="?exercise=rv"></a></nav>
+<h1 id="title"></h1><p id="intro"></p>
+<section class="monitor"><div class="monitorhead"><h2 id="signalTitle"></h2><span id="synthetic"></span></div><canvas id="signal" width="820" height="262" role="img"></canvas><p id="summary"></p></section>
+<section class="controls"><label id="scaleLabel" for="scale"></label><output id="readout" for="scale"></output><input id="scale" type="range" min="0" max="70" step="1"><div class="actions"><button id="action"></button></div></section>
+<fieldset id="choices"><legend id="question"></legend><div id="answers"></div></fieldset><div class="actions"><button class="primary" id="check"></button><button id="retry"></button></div><p id="feedback" role="status" aria-live="polite"></p><footer><a id="scene"></a></footer></main>
+<script type="module" src="exercises.js"></script></body></html>
