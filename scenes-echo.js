@@ -53,7 +53,7 @@ function ejection(phase) {
   const p = ((phase % 1) + 1) % 1;
   return p > .225 && p < .565 ? Math.sin(Math.PI * (p - .225) / .34) : 0;
 }
-function shortAxis(c,img,load,shortening,lang,chamberShift,collapse=0) {
+export function shortAxis(c,img,load,shortening,lang,chamberShift=0,collapse=0,annotate=true) {
   const txt=(ru,en)=>tr(lang,ru,en);
   const texture = echoTexture(img);
   const dx = 57, dy = 73, sx = 1.23, sy = 1.06;
@@ -73,8 +73,10 @@ function shortAxis(c,img,load,shortening,lang,chamberShift,collapse=0) {
       }
     }
   }
-  label(c, dx+119*sx, dy+124*sy, txt('ПЖ','RV'), 17, C.white, 650);
-  label(c, dx+220*sx, dy+181*sy, txt('ЛЖ','LV'), 17, C.white, 650);
+  if(annotate) {
+    label(c, dx+119*sx, dy+124*sy, txt('ПЖ','RV'), 17, C.white, 650);
+    label(c, dx+220*sx, dy+181*sy, txt('ЛЖ','LV'), 17, C.white, 650);
+  }
 }
 
 export function practiceRV(c,img,t,state,lang,profile) {

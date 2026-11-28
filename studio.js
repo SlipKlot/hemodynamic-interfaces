@@ -139,7 +139,7 @@ function updateControl(){
 function render(){
   const l=labels[lang], s=l.scenes[scene-1];
   document.documentElement.lang=lang;document.title=l.brand+' · '+s[1];
-  Object.entries({brand:l.brand,casesLink:lang==='en'?'Explore a patient':'Разобрать пациента',mechanismLink:lang==='en'?'Explore a mechanism':'Понять механизм',atlasLink:l.atlas,practiceLink:lang==='en'?'Run a test':'Провести пробу',kicker:lang==='en'?'INTERACTIVE ATLAS':'ИНТЕРАКТИВНЫЙ АТЛАС',title:l.title,
+  Object.entries({brand:l.brand,casesLink:lang==='en'?'Explore a patient':'Разобрать пациента',mechanismLink:lang==='en'?'Explore a mechanism':'Понять механизм',echoLink:lang==='en'?'Echo lab':'ЭхоКГ',atlasLink:l.atlas,practiceLink:lang==='en'?'Run a test':'Провести пробу',kicker:lang==='en'?'INTERACTIVE ATLAS':'ИНТЕРАКТИВНЫЙ АТЛАС',title:l.title,
     chapter:l.plate+' '+String(scene).padStart(2,'0')+' / 06',sceneTitle:s[1],original:original?l.live:l.original,
     controlLabel:s[2],restore:l.reset,observe:l.observe,experiment:l.experiment,insight:s[3],task:s[4],simulation:l.model,sources:l.sources
   }).forEach(([id,value])=>byId(id).textContent=value);

@@ -15,11 +15,33 @@ const scenes = [
   ['Пассивный подъём ног','Passive leg raising'],
 ];
 const states = cases.map(() => ({scene:0, choice:null, submitted:false, time:0, followup:null}));
+// Preserve a course attempt during the round trip to the echo station.
+const attemptKey = id => 'kontur-case-attempt-v1:'+id;
+function restoreAttempt(index) {
+  const item=cases[index];
+  try {
+    const saved=JSON.parse(sessionStorage.getItem(attemptKey(item.id)));
+    if(!saved) return;
+    const validChoice=Number.isInteger(saved.choice) && saved.choice>=0 && saved.choice<item.options.length;
+    states[index].choice=validChoice?saved.choice:null;
+    states[index].submitted=validChoice && saved.submitted===true;
+    states[index].followup=states[index].submitted && Number.isInteger(saved.followup) &&
+      saved.followup>=0 && saved.followup<peepFollowup.options.length ? saved.followup : null;
+    if(Number.isInteger(saved.scene) && saved.scene>=0 && saved.scene<scenes.length) states[index].scene=saved.scene;
+    if(Number.isFinite(saved.time)) states[index].time=samplePatient(saved.time).time;
+  } catch {}
+}
+function saveAttempt() {
+  try {sessionStorage.setItem(attemptKey(cases[current].id),JSON.stringify(states[current]));} catch {}
+}
+cases.forEach((_,index)=>restoreAttempt(index));
 const params = new URL(location.href).searchParams;
-let current = Math.max(0,cases.findIndex(item=>item.id===params.get('case')));
+const caseNumber=Number(params.get('c'));
+let current = Number.isInteger(caseNumber) && caseNumber>=1 && caseNumber<=cases.length
+  ? caseNumber-1 : Math.max(0,cases.findIndex(item=>item.id===params.get('case')));
 const requestedScene=Number(params.get('scene'));
 if(Number.isInteger(requestedScene) && requestedScene>=1 && requestedScene<=6)states[current].scene=requestedScene-1;
-states[current].time=samplePatient(params.get('t')).time;
+if(params.has('t'))states[current].time=samplePatient(params.get('t')).time;
 let panel=null;
 
 const languageIndex = () => document.documentElement.lang === 'en' ? 1 : 0;
@@ -34,6 +56,12 @@ function showFinding() {
   get('finding-text').textContent = translate(cases[current].findings[index]);
   const link = get('animation-link');
   const caseId=cases[current].id, scene=index+1;
+  const echoView=scene===5?'psax':scene===2 || scene===6?'lvot':null;
+  get('echo-study').hidden=!echoView;
+  const echoLink=get('case-echo');
+  if(echoView) echoLink.href='echo.html?'+new URLSearchParams({c:current+1,from:scene,view:echoView});
+  else echoLink.removeAttribute('href');
+  echoLink.onclick=saveAttempt;
   illustrate(caseId,scene,document.documentElement.lang,state.time);
   const linked=isPatientScene(caseId,scene);
   const href=()=>{
@@ -68,7 +96,7 @@ function showFollowup(){
     const label=document.createElement('label'),input=document.createElement('input');
     label.className='option';input.type='radio';input.name='peep-followup';
     input.checked=state.followup===i;
-    input.onchange=()=>{state.followup=i;explain()};
+    input.onchange=()=>{state.followup=i;saveAttempt();explain()};
     label.append(input,document.createTextNode(translate(pair)));box.append(label);
   });
   const message=document.createElement('p');message.setAttribute('role','status');box.append(message);
@@ -86,7 +114,7 @@ function showPair(){
   const otherId=pair.find(other=>other!==id),index=cases.findIndex(item=>item.id===otherId);
   const link=get('paired-case');
   link.textContent=translate(['Сравнить с парным случаем ','Compare with paired case '])+(index+1)+' →';
-  link.href='cases.html?case='+encodeURIComponent(otherId);
+  link.href='cases.html?c='+(index+1);
   link.onclick=e=>{
     if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();navigate(index);get('case-picker').focus();window.scrollTo(0,0);
@@ -118,7 +146,7 @@ function render() {
   get('finding-nav').replaceChildren(...scenes.map((names,i) => {
     const button=document.createElement('button');
     button.type='button'; button.textContent=translate(names);
-    button.onclick=()=>{state.scene=i;showFinding();};
+    button.onclick=()=>{state.scene=i;saveAttempt();showFinding();};
     return button;
   }));
   showFinding();showPair();
@@ -128,7 +156,7 @@ function render() {
     label.className='option';
     input.type='radio';input.name='prediction';input.value=String(i);
     input.checked=state.choice===i;input.disabled=state.submitted;
-    input.onchange=()=>{state.choice=i;presentFeedback();};
+    input.onchange=()=>{state.choice=i;saveAttempt();presentFeedback();};
     label.append(input,document.createTextNode(translate(option)));
     return label;
   }));
@@ -138,18 +166,18 @@ function render() {
 function navigate(index){
   current=index;
   const url=new URL(location.href);
-  url.searchParams.set('case',cases[current].id);url.searchParams.delete('scene');url.searchParams.delete('t');
+  url.searchParams.set('c',String(current+1));url.searchParams.delete('case');url.searchParams.delete('scene');url.searchParams.delete('t');
   history.replaceState(null,'',url);render();
 }
 get('case-picker').onchange=e=>navigate(Number(e.target.value));
 get('prediction').onsubmit=e=>{
   e.preventDefault();
   if(states[current].choice===null || states[current].submitted) return;
-  states[current].submitted=true;
+  states[current].submitted=true;saveAttempt();
   render();get('feedback').focus();
 };
 get('retry').onclick=()=>{
-  Object.assign(states[current],{choice:null,submitted:false,followup:null});
+  Object.assign(states[current],{choice:null,submitted:false,followup:null});saveAttempt();
   render();get('options').querySelector('input').focus();
 };
 get('next').onclick=()=>{

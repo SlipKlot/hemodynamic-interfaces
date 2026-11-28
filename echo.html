@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09151d">
+<title data-en="Kontur · Echocardiography">Контур · Эхокардиография</title><link rel="icon" href="assets/kontur.svg"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="echo.css"></head>
+<body><header class="mast"><a class="brand" href="index.html"><img class="contour-mark" src="assets/kontur.svg" alt="" width="32" height="32"><span data-en="Kontur">Контур</span></a><nav><a href="index.html" data-en="Simulator">Тренажёр</a><a id="case-link" href="cases.html" data-en="Patient findings">Данные пациента</a></nav><div class="languages" role="group" aria-label="Русский / English"><button data-language="ru" lang="ru">RU</button><button data-language="en" lang="en">EN</button></div></header>
+<main class="echo-lab"><div class="lab-header"><h1 data-en="Echocardiography">Эхокардиография</h1><label><span data-en="Study">Исследование</span><select id="study"></select></label></div>
+<p id="context"></p><nav class="mode" aria-label="Эхорежим" data-en-aria="Echo mode"><button id="psax" data-en="Short axis · PSAX">Короткая ось · PSAX</button><button id="lvot" data-en="PW Doppler · LVOT">PW-допплер · ВТЛЖ</button></nav>
+<section class="workspace"><header><h2 id="window-name"></h2><small data-en="Simulated study">Симулированное исследование</small></header>
+<div id="cine-panel"><p id="cine-note"></p><canvas id="cine" role="img" aria-describedby="cine-note phase-readout" width="1000" height="500"></canvas>
+<div class="cine-tools"><button id="play"></button><button id="step" data-en="Step →">Шаг →</button><button id="ed" data-en="End diastole">Конец диастолы</button><button id="es" data-en="End systole">Конец систолы</button></div>
+<label class="scrub"><span data-en="Cardiac cycle">Сердечный цикл</span><output id="phase-readout" for="phase"></output><input id="phase" type="range" min="0" max="99" step="1" value="0"></label>
+<div id="cine-question"><label for="shape" data-en="Freeze the frame that best shows the change after increasing PEEP. What happened to the septum?">Остановите кадр, на котором лучше всего видно изменение после повышения PEEP. Что произошло с перегородкой?</label>
+<select id="shape"><option value="" data-en="Choose an observation">Выберите наблюдение</option><option value="flat" data-en="More flattening">Уплощение усилилось</option><option value="round" data-en="More rounded">Перегородка стала более округлой</option><option value="same" data-en="No visible change">Видимых изменений нет</option></select>
+<button id="judge" data-en="Check frame and finding">Проверить кадр и находку</button><p id="cine-feedback" role="status"></p></div></div>
+<div id="doppler-panel" hidden><p data-en="Pulsed-wave Doppler of the LV outflow tract from an apical window. Trace the systolic envelope of one beat.">Импульсно-волновой допплер выносящего тракта ЛЖ из апикального окна. Обведите систолическую огибающую одного удара.</p><div id="trace"></div><p id="no-pw" hidden></p></div></section>
+<details id="debrief"><summary data-en="Interpret the findings">Разбор наблюдений</summary><p id="interpretation"></p></details>
+<footer><a id="return"></a><a href="exercises.html?exercise=angle" data-en="Practise Doppler alignment →">Отработать угол допплера →</a></footer></main>
+<script type="module" src="echo-lab.js"></script></body></html>
