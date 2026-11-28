@@ -53,7 +53,7 @@ function ejection(phase) {
   const p = ((phase % 1) + 1) % 1;
   return p > .225 && p < .565 ? Math.sin(Math.PI * (p - .225) / .34) : 0;
 }
-function shortAxis(c,img,load,shortening,lang,chamberShift) {
+function shortAxis(c,img,load,shortening,lang,chamberShift,collapse=0) {
   const txt=(ru,en)=>tr(lang,ru,en);
   const texture = echoTexture(img);
   const dx = 57, dy = 73, sx = 1.23, sy = 1.06;
@@ -65,7 +65,7 @@ function shortAxis(c,img,load,shortening,lang,chamberShift) {
       const bow = local * (chamberShift + load * (8 + 19 * shortening) + 4 * shortening);
       const lateral = -local * 10 * shortening;
       const cuts = [0, 70, 150, 241, 305, 353];
-      const warp = [0, 0, bow, .3 * bow + lateral * .35, lateral, 0];
+      const warp = [0, local*collapse, bow, .3 * bow + lateral * .35, lateral, 0];
       for (let k = 0; k < cuts.length - 1; k++) {
         const width = cuts[k+1] - cuts[k];
         c.drawImage(texture, cuts[k], row, width, 2, dx + sx * (cuts[k]+warp[k]), dy + sy * row,
@@ -81,7 +81,7 @@ export function practiceRV(c,img,t,state,lang,profile) {
   const phase=(t/.84)%1;
   const shortening=smooth((phase-.46)/.38)*(1-smooth((phase-.84)/.16));
   c.save();c.translate(44,-40);c.scale(.57,.57);
-  shortAxis(c,img,profile==='rv'?1:0,shortening,lang,(state.rvSize-.42)*42);
+  shortAxis(c,img,profile==='rv'?1:0,shortening,lang,(state.rvSize-.42)*42,profile==='tamponade'?24*Math.exp(-(((phase-.10)/.075)**2)):0);
   c.restore();
 }
 
@@ -132,6 +132,13 @@ export function vtiAt(second) {
 function legPosition(second) {
   return smooth((second-7)/4)*(1-smooth((second-29)/4));
 }
+export function drawBody(c,img,pos,breath=0) {
+  c.save();c.rotate(-pos*.49);line(c,-224,-115,-20,24,C.line,8);c.restore();
+  c.save();c.rotate(-pos*.70);line(c,-14,24,190,24,C.line,8);c.restore();
+  if(img && img.complete && img.naturalWidth){
+    cutout(c,img,legs,-pos*.70);cutout(c,img,trunk,-pos*.49+breath);
+  }
+}
 function plrScene(c, t, u, lang, img) {
   const txt = (ru,en)=>tr(lang,ru,en);
   const sec = u*45, pos=legPosition(sec), value=vtiAt(sec);
@@ -139,15 +146,7 @@ function plrScene(c, t, u, lang, img) {
   const name=sec<7?txt('Исходно','Baseline'):sec<29?txt('Ноги подняты','Legs raised'):txt('Возврат','Recovery');
   label(c,33,51,name,27);
   label(c,33,79,txt('Пассивное перемещение','Passive movement'),16,C.muted);
-  const px=296, py=260;
-  c.save(); c.translate(px,py); c.scale(.95,.95);
-  // The back support rotates with the torso; the limb is supported passively.
-  c.save(); c.rotate(-pos*.49); line(c,-224,-115,-20,24,C.line,8); c.restore();
-  c.save(); c.rotate(-pos*.70); line(c,-14,24,190,24,C.line,8); c.restore();
-  if(img && img.complete && img.naturalWidth) {
-    cutout(c,img,legs,-pos*.70); cutout(c,img,trunk,-pos*.49);
-  }
-  c.restore();
+  c.save();c.translate(296,260);c.scale(.95,.95);drawBody(c,img,pos);c.restore();
   label(c,33,331,txt('Условное время','Simulated time'),16,C.muted);
   label(c,33,364,Math.round(sec)+' '+txt('с','s'),26,C.white);
   line(c,36,405,473,405,C.line,3);

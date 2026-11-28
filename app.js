@@ -2,7 +2,7 @@ import './language.js';
 import {atTime} from './model.js';
 import {practiceLV} from './scenes-heart.js';
 import {practiceVessels} from './scenes-micro.js';
-import {practiceRV} from './scenes-echo.js';
+import {drawBody,practiceRV} from './scenes-echo.js';
 const el = id => document.getElementById(id);
 const english = () => document.documentElement.lang === 'en';
 const phrases = {
@@ -35,20 +35,34 @@ const cards=fields.map(([key,color,names,units],index)=>{
   return {key,color,img,names,units,title,unit,value:card.querySelector('.num'),ctx:card.querySelector('canvas').getContext('2d')};
 });
 let t=0, playing=false, last=0, frame=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let idle=!reduced.matches, idleTime=0;
+const posture=new Image();
+posture.onload=()=>render();posture.src='assets/06.webp';
+function body(){
+  const c=el('posture').getContext('2d');
+  c.setTransform(2,0,0,2,0,0);c.fillStyle='#08151f';c.fillRect(0,0,400,175);
+  c.translate(215,130);c.scale(.8,.8);
+  const position=Math.max(0,Math.min(1,(t-10)/3,(43-t)/3));
+  drawBody(c,posture,position,Math.sin((t+idleTime)*1.5)*.012);
+}
 const format=(v,d)=>v.toLocaleString(document.documentElement.lang,{minimumFractionDigits:d,maximumFractionDigits:d});
 function anatomy(card,s){
   const c=card.ctx, lang=document.documentElement.lang;
   c.setTransform(2,0,0,2,0,0);
   c.fillStyle='#08151f';c.fillRect(0,0,400,190);
   if(!card.img.complete||!card.img.naturalWidth)return;
-  if(card.key==='vti')practiceLV(c,card.img,t,s,lang);
-  else if(card.key==='rvSize')practiceRV(c,card.img,t,s,lang,el('patient').value);
-  else practiceVessels(c,card.img,t,s,card.key==='rap');
+  if(card.key==='vti')practiceLV(c,card.img,t+idleTime,s,lang);
+  else if(card.key==='rvSize')practiceRV(c,card.img,t+idleTime,s,lang,el('patient').value);
+  else practiceVessels(c,card.img,t+idleTime,s,card.key==='rap');
 }
 function render(){
   const id=el('patient').value,s=atTime(id,t),base=atTime(id,0),peak=atTime(id,30);
   cards.forEach(card=>{card.value.textContent=format(s[card.key],['perfusion','rvSize'].includes(card.key)?2:1);anatomy(card,s)});
   const en=english(), language=Number(en);
+  body();
+  el('rest-motion').hidden=playing||t!==0;
+  el('rest-motion').textContent=idle?(en?'Pause baseline motion':'Пауза исходной анимации'):(en?'Play baseline motion':'Пуск исходной анимации');
   el('time').value=t;
   el('clock').textContent=format(t,0)+(en?' s':' с');
   el('phase').textContent=phrases.phase[language][t<10?0:t<40?1:2];
@@ -68,12 +82,25 @@ function render(){
   }
   if(el('result').textContent!==feedback) el('result').textContent=feedback;
 }
-function stop(){playing=false;cancelAnimationFrame(frame)}
-function tick(now){t=Math.min(60,t+(now-last)/1000);last=now;if(t>=60)stop();render();if(playing)frame=requestAnimationFrame(tick)}
-el('play').onclick=()=>{if(playing)stop();else{if(t>=60)t=0;playing=true;last=performance.now();frame=requestAnimationFrame(tick)}render()};
-function reset(){stop();t=0;el('guess').value='';render()}
+function schedule(){
+  cancelAnimationFrame(frame);last=performance.now();
+  if(!document.hidden&&(playing||(idle&&t===0)))frame=requestAnimationFrame(tick);
+}
+function tick(now){
+  const dt=Math.min(.12,(now-last)/1000);last=now;
+  if(playing){t=Math.min(60,t+dt);if(t>=60)playing=false}
+  else idleTime+=dt;
+  render();
+  if(playing||(idle&&t===0))frame=requestAnimationFrame(tick);
+}
+el('rest-motion').onclick=()=>{idle=!idle;render();schedule()};
+el('play').onclick=()=>{if(t>=60)t=0;playing=!playing;render();schedule()};
+function reset(){playing=false;t=0;idleTime=0;el('guess').value='';render();schedule()}
 el('reset').onclick=reset;el('patient').onchange=reset;el('guess').onchange=render;
-el('time').oninput=e=>{stop();t=Number(e.target.value);render()};
+el('time').oninput=e=>{playing=false;t=Number(e.target.value);idleTime=0;idle=false;render();schedule()};
+document.addEventListener('visibilitychange',schedule);
+reduced.addEventListener('change',()=>{if(reduced.matches){idle=false;render();schedule()}});
+schedule();
 function translateCards() {
   const language=Number(english());
   for(const card of cards) {

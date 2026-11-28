@@ -318,6 +318,13 @@ function imageAnatomy(c,img,scene,phase,u,lv,ru,t,showVolumes=true) {
 }
 
 // The PLR views use the practice patient's chamber index and forward stroke volume.
+export function caseCirculation(c,img,t,state,lang) {
+  const phase=t/.84%1, lv=cycle(1,state.lvSize,phase);
+  c.save();c.translate(31,0);c.scale(.51,.51);c.translate(0,-48);
+  imageAnatomy(c,img,1,phase,state.lvSize,lv,lang==='ru',t);
+  c.restore();
+}
+
 export function practiceLV(c,img,t,state,lang) {
   const phase=(t/.84)%1;
   const ed=85+80*state.lvSize, es=ed-state.sv;

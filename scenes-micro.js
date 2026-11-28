@@ -261,3 +261,15 @@ export function practiceVessels(c,img,t,state,venous) {
   }
   c.restore();
 }
+
+export function caseMicro(c,img,t,refill,heterogeneous) {
+  c.save();c.scale(400/457,1);c.translate(0,-75);
+  capillaryPanel(c,img,0,heterogeneous?1:0,t,heterogeneous);
+  c.restore();
+  if(refill){
+    const elapsed=t%(refill+3);
+    const blanch=elapsed<1?elapsed:Math.max(0,1-(elapsed-1)/refill);
+    c.fillStyle=palette.bg;c.fillRect(280,106,120,84);
+    finger(c,img,283,109,115,80,blanch);
+  }
+}

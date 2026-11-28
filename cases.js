@@ -1,9 +1,11 @@
 import './language.js';
+import {caseIllustration} from './case-art.js';
 import {cases, pairedCases, peepFollowup} from './case-data.js';
 import {mountPatientPanel} from './patient-panel.js';
 import {isPatientScene, samplePatient} from './patient-scene.js';
 
 const get = id => document.getElementById(id);
+const illustrate=caseIllustration(get('case-art'),get('art-motion'),get('art-note'));
 const scenes = [
   ['Общий контур','Circulation'],
   ['ЛЖ и аорта','LV and aorta'],
@@ -32,6 +34,7 @@ function showFinding() {
   get('finding-text').textContent = translate(cases[current].findings[index]);
   const link = get('animation-link');
   const caseId=cases[current].id, scene=index+1;
+  illustrate(caseId,scene,document.documentElement.lang,state.time);
   const linked=isPatientScene(caseId,scene);
   const href=()=>{
     const destination=new URL('index.html',location.href);
@@ -46,7 +49,7 @@ function showFinding() {
   link.onclick=()=>{link.href=href()};
   get('link-note').hidden=linked;
   if(linked){
-    const opts={caseId,scene,lang:document.documentElement.lang,time:state.time,onTimeChange:t=>{state.time=t}};
+    const opts={caseId,scene,lang:document.documentElement.lang,time:state.time,onTimeChange:t=>{state.time=t;illustrate(caseId,scene,document.documentElement.lang,t)}};
     if(panel)panel.update(opts);else panel=mountPatientPanel(get('patient-panel'),opts);
     link.textContent=translate(['Открыть сцену этого пациента ↗','Open this patient’s scene ↗']);
     return;
