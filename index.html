@@ -1,6 +1,15 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Контур · Гемодинамические интерфейсы</title><link rel="stylesheet" href="style.css"><header><strong>◉ &nbsp; Контур</strong><nav><a href="./atlas.html">Атлас интерфейсов ↗</a></nav></header><main><p class="eyebrow">ЛАБОРАТОРИЯ ГЕМОДИНАМИКИ</p><h1>Куда уходит объём?</h1><p class="intro">Один манёвр, три пациента. Проследите путь от увеличения венозного возврата до изменения прямого выброса.</p>
-<section class="controls"><label>Клинический сценарий<select id="patient"><option value="reserve">Сохранный резерв преднагрузки</option><option value="rv">Перегрузка ПЖ давлением</option><option value="stiff">Низкая растяжимость ЛЖ</option></select></label><label>Ваш прогноз для LVOT VTI<select id="guess"><option value="">Выберите прогноз</option><option value="up">Выраженно вырастет</option><option value="flat">Изменится мало</option><option value="down">Уменьшится</option></select></label><button id="play">Начать пробу</button></section>
-<section class="stage"><div class="stagehead"><div><p class="eyebrow">ПАССИВНЫЙ ПОДЪЁМ НОГ</p><h2 id="phase">Исходное состояние</h2></div><output id="clock">0 с</output></div><div class="grid" id="cards"></div>
-<label for="time">Время наблюдения</label><input id="time" type="range" min="0" max="60" step=".1" value="0"><div class="markers"><span>0 с · исходно</span><span>10 с · подъём</span><span>40 с · возврат</span><span>60 с</span></div></section>
-<section class="review"><h2>Разбор пробы</h2><p id="result">Запустите манёвр или передвиньте шкалу к пику ответа.</p><button id="reset">Сбросить пробу</button></section>
-<footer>Учебная сценарная модель. Значения и графика иллюстративны. &nbsp; <a href="atlas.html">Иллюстрации и источники</a></footer></main><script type="module" src="app.js"></script></html>
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1720"><title>Контур · Живой атлас гемодинамики</title>
+<link rel="stylesheet" href="studio.css"></head>
+<body><header class="mast"><a class="brand" href="index.html"><span class="brandmark" aria-hidden="true">∿</span><span id="brand">Контур</span></a>
+<nav><a id="atlasLink" href="atlas.html">Атлас</a><a id="practiceLink" href="practice.html">Практикум</a></nav>
+<div class="languages" role="group" aria-label="Русский / English"><button id="ru" lang="ru">RU</button><button id="en" lang="en">EN</button></div></header>
+<main><div class="intro"><p id="kicker">ИНТЕРАКТИВНЫЙ АТЛАС</p><h1 id="title">Гемодинамические интерфейсы</h1></div>
+<nav id="sceneNav" class="scene-nav" aria-label="Сцены"></nav>
+<section class="console"><div class="console-head"><div><div class="chapter" id="chapter"></div><h2 id="sceneTitle"></h2></div><button id="original" aria-pressed="false"></button></div>
+<div id="viewport" class="viewport" tabindex="0"><canvas id="art" role="img" width="1000" height="500"></canvas><img id="reference" hidden alt=""><div id="notice" role="status" hidden></div></div>
+<p id="readout"></p>
+<div class="transport"><button id="motion"></button><button id="step"></button><div class="slider-group"><div><label for="intervention" id="controlLabel"></label><output id="amount" for="intervention"></output></div><input type="range" id="intervention" min="0" max="100" step="1"></div><button id="restore"></button></div>
+</section><section class="interpretation"><div><h3 id="observe"></h3><p id="insight"></p></div><div><h3 id="experiment"></h3><p id="task"></p></div></section>
+<footer><span id="simulation"></span><a href="atlas.html" id="sources"></a></footer></main><script src="studio.js" type="module"></script></body></html>

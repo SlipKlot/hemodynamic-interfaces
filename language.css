@@ -1,0 +1,8 @@
+.language-nav, .lang-choices { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+.language-nav { justify-content:space-between; flex:1; }
+header:has(.language-nav) { flex-wrap:wrap; }
+header > nav:has(a[href="./atlas.html"]) { padding-left:.3rem; }
+.lang-choices { flex-wrap:nowrap; gap:0; border:1px solid #49616a; border-radius:7px; padding:2px; }
+.lang-choices button { border:0; border-radius:4px; min-height:36px; min-width:41px; padding:.3rem .55rem; background:transparent; color:#c9d8db; cursor:pointer; font:600 .83rem/1.2 system-ui,sans-serif; }
+.lang-choices button[aria-pressed="true"] { background:#a9dfcf; color:#102825; }
+.lang-choices button:focus-visible { outline:2px solid #ffc76c; outline-offset:1px; }
