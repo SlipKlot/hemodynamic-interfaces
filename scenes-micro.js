@@ -111,7 +111,7 @@ function tracer(c,path,t,severity) {
   cell(c,path,f,3.5,1);
   c.beginPath();c.arc(x,y,5.1,0,Math.PI*2);c.strokeStyle=palette.gold;c.lineWidth=1.3;c.stroke();
 }
-function capillaryPanel(c,img,x,amount,t) {
+function capillaryPanel(c,img,x,amount,t,mark=true) {
   const sx=63, sy=139, sw=303, sh=136, ww=457, hh=186, y=75;
   c.save(); c.beginPath(); c.rect(x,y,ww,hh); c.clip();
   const tile=tissueTile(img);
@@ -125,9 +125,11 @@ function capillaryPanel(c,img,x,amount,t) {
     const flow=branchFlow(i,amount,t);
     if(flow.density>.025) for(let n=0;n<8;n++)cell(c,path,(flow.phase+n/8+i*.037)%1,2.35,flow.density);
   });
-  tracer(c,capPaths[2],t,amount);
-  site(c,capPaths[2],.50,'A',palette.gold);
-  site(c,capPaths[4],.50,'B',palette.cyan);
+  if(mark){
+    tracer(c,capPaths[2],t,amount);
+    site(c,capPaths[2],.50,'A',palette.gold);
+    site(c,capPaths[4],.50,'B',palette.cyan);
+  }
   c.restore();
 }
 function finger(c,img,x,y,w,h,blanch) {
@@ -245,4 +247,17 @@ export function drawMicro(ctx,{scene,t,u,lang,img,w=1000,h=500}) {
   const o={t:Math.max(0,t||0),u:Math.max(0,Math.min(1,u||0)),lang,img};
   if(Number(scene)===3)micro(ctx,o);else if(Number(scene)===4)congestion(ctx,o);
   ctx.restore();
+}
+
+
+export function practiceVessels(c,img,t,state,venous) {
+  c.save();
+  if(venous){
+    c.scale(400/555,190/188);c.translate(-28,-101);
+    venule(c,{img,u:state.congestion,t},0);
+  }else{
+    c.scale(400/457,190/186);c.translate(0,-75);
+    capillaryPanel(c,img,0,0,t*(.35+state.perfusion),false);
+  }
+  c.restore();
 }

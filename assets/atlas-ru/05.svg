@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 836 470.5" font-family="Arial, sans-serif" fill="#f4eeda" text-anchor="middle">
+<rect x="0" y="0" width="836" height="28" rx="2" fill="#081721"/>
+<text x="418.0" y="19.10" font-size="15">IV · Правый желудочек и лёгочная артерия</text>
+<rect x="5" y="42" width="268" height="27" rx="2" fill="#081721"/>
+<text x="139.0" y="59.58" font-size="12">ПЖ — лёгочная артерия</text>
+<rect x="272" y="75" width="97" height="34" rx="2" fill="#081721"/>
+<text x="320.5" y="89.75" font-size="10">Ствол лёгочной</text>
+<text x="320.5" y="101.05" font-size="10">артерии</text>
+<rect x="71" y="132" width="65" height="34" rx="2" fill="#081721"/>
+<text x="103.5" y="146.75" font-size="10">Клапан лёгочной</text>
+<text x="103.5" y="158.05" font-size="10">артерии</text>
+<rect x="250" y="221" width="124" height="46" rx="2" fill="#081721"/>
+<text x="312.0" y="236.10" font-size="10">Перегородка смещается</text>
+<text x="312.0" y="247.40" font-size="10">к ЛЖ при перегрузке</text>
+<text x="312.0" y="258.70" font-size="10">ПЖ давлением</text>
+<rect x="93" y="290" width="29" height="22" rx="2" fill="#081721"/>
+<text x="107.5" y="305.42" font-size="13">ПЖ</text>
+<rect x="239" y="290" width="28" height="22" rx="2" fill="#081721"/>
+<text x="253.0" y="305.42" font-size="13">ЛЖ</text>
+<rect x="382" y="39" width="447" height="38" rx="2" fill="#081721"/>
+<text x="605.5" y="62.08" font-size="12">Синтетическая ЭхоКГ · короткая ось · конец систолы</text>
+<rect x="428" y="77" width="126" height="22" rx="2" fill="#081721"/>
+<text x="491.0" y="91.40" font-size="10">Исходно</text>
+<rect x="642" y="77" width="150" height="22" rx="2" fill="#081721"/>
+<text x="717.0" y="91.40" font-size="10">Перегрузка ПЖ давлением</text>
+<rect x="447" y="154" width="25" height="18" rx="2" fill="#081721"/>
+<text x="459.5" y="166.74" font-size="11">ПЖ</text>
+<rect x="497" y="185" width="24" height="18" rx="2" fill="#081721"/>
+<text x="509.0" y="197.74" font-size="11">ЛЖ</text>
+<rect x="667" y="161" width="25" height="18" rx="2" fill="#081721"/>
+<text x="679.5" y="173.74" font-size="11">ПЖ</text>
+<rect x="733" y="192" width="25" height="18" rx="2" fill="#081721"/>
+<text x="745.5" y="204.74" font-size="11">ЛЖ</text>
+<rect x="575" y="248" width="17" height="15" rx="2" fill="#081721"/>
+<text x="583.5" y="258.22" font-size="8">см</text>
+<rect x="803" y="248" width="20" height="15" rx="2" fill="#081721"/>
+<text x="813.0" y="258.22" font-size="8">см</text>
+<rect x="416" y="272" width="158" height="33" rx="2" fill="#081721"/>
+<text x="495.0" y="291.90" font-size="10">Округлая полость ЛЖ</text>
+<rect x="623" y="273" width="191" height="36" rx="2" fill="#081721"/>
+<text x="718.5" y="288.75" font-size="10">D-образный ЛЖ</text>
+<text x="718.5" y="300.05" font-size="10">ПЖ расширен, перегородка уплощена</text>
+<rect x="392" y="328" width="86" height="19" rx="2" fill="#081721"/>
+<text x="435.0" y="340.90" font-size="10">ЭКГ · II отведение</text>
+<rect x="601" y="322" width="73" height="21" rx="2" fill="#081721"/>
+<text x="637.5" y="335.56" font-size="9">Метка исходника*</text>
+
+<text x="222.0" y="386.22" font-size="8"></text>
+<rect x="4" y="423" width="827" height="43" rx="2" fill="#081721"/>
+<text x="417.5" y="447.90" font-size="10">* Фазу окончания изгнания уточняют по допплеру. Пояснение — в тексте атласа.</text>
+</svg>

@@ -1,5 +1,8 @@
 import './language.js';
 import {atTime} from './model.js';
+import {practiceLV} from './scenes-heart.js';
+import {practiceVessels} from './scenes-micro.js';
+import {practiceRV} from './scenes-echo.js';
 const el = id => document.getElementById(id);
 const english = () => document.documentElement.lang === 'en';
 const phrases = {
@@ -23,36 +26,24 @@ const fields = [
   ['rap','#a2bdf0',['III · Капилляры → венулы','III · Capillaries → venules'],['Давление в ПП, мм рт. ст.','Right atrial pressure, mmHg']],
   ['rvSize','#e8c886',['IV · ПЖ → лёгочная артерия','IV · RV → pulmonary artery'],['Размер ПЖ, усл. ед.','RV size, arbitrary units']]
 ];
-const cards=fields.map(([key,color,names,units])=>{
+const cards=fields.map(([key,color,names,units],index)=>{
   const card=document.createElement('section');card.className='card';
-  card.innerHTML='<h3></h3><canvas width="300" height="130" aria-hidden="true"></canvas><div class="num"></div><small></small>';
+  card.innerHTML='<h3></h3><canvas width="800" height="380" aria-hidden="true"></canvas><div class="num"></div><small></small>';
   const title=card.querySelector('h3'), unit=card.querySelector('small');
   el('cards').append(card);
-  return {key,color,names,units,title,unit,value:card.querySelector('.num'),ctx:card.querySelector('canvas').getContext('2d')};
+  const img=new Image();img.onload=()=>render();img.src='assets/0'+(index+2)+'.webp';
+  return {key,color,img,names,units,title,unit,value:card.querySelector('.num'),ctx:card.querySelector('canvas').getContext('2d')};
 });
 let t=0, playing=false, last=0, frame=0;
 const format=(v,d)=>v.toLocaleString(document.documentElement.lang,{minimumFractionDigits:d,maximumFractionDigits:d});
 function anatomy(card,s){
-  const c=card.ctx, beat=(1-Math.cos(t*2*Math.PI*1.2))/2;
-  c.clearRect(0,0,300,130);c.strokeStyle=card.color;c.lineWidth=3;c.fillStyle=card.color;
-  if(card.key==='vti'||card.key==='rvSize'){
-    const size=card.key==='vti'?s.lvSize:s.rvSize;
-    const radius=25+size*32-beat*4;
-    c.beginPath();c.ellipse(146,61,radius,38+size*14-beat*3,-.25,0,2*Math.PI);
-    c.globalAlpha=.22;c.fill();c.globalAlpha=1;c.stroke();
-    c.beginPath();c.moveTo(179,41);c.quadraticCurveTo(209,23,238,25);c.stroke();
-  }else{
-    const venous=card.key==='rap';
-    for(let i=0;i<5;i++){
-      const y=23+i*19;
-      const visible=venous?1:Math.min(1,Math.max(.1,s.perfusion*3-i*.35));
-      c.globalAlpha=visible;c.lineWidth=venous?2+s.congestion*4:2.2;
-      c.beginPath();c.moveTo(12,66);c.bezierCurveTo(75,66,63,y,132,y);c.bezierCurveTo(217,y,216,66,286,66);c.stroke();
-      const u=(t*(.18+s.perfusion*.1)+i*.17)%1;
-      c.beginPath();c.arc(15+268*u,66+(y-66)*Math.sin(Math.PI*u)**2,4,0,2*Math.PI);c.fill();
-    }
-    c.globalAlpha=1;
-  }
+  const c=card.ctx, lang=document.documentElement.lang;
+  c.setTransform(2,0,0,2,0,0);
+  c.fillStyle='#08151f';c.fillRect(0,0,400,190);
+  if(!card.img.complete||!card.img.naturalWidth)return;
+  if(card.key==='vti')practiceLV(c,card.img,t,s,lang);
+  else if(card.key==='rvSize')practiceRV(c,card.img,t,s,lang,el('patient').value);
+  else practiceVessels(c,card.img,t,s,card.key==='rap');
 }
 function render(){
   const id=el('patient').value,s=atTime(id,t),base=atTime(id,0),peak=atTime(id,30);

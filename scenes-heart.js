@@ -245,7 +245,7 @@ function drawCapillaryCells(c,time,preload) {
   });
 }
 
-function imageAnatomy(c,img,scene,phase,u,lv,ru,t) {
+function imageAnatomy(c,img,scene,phase,u,lv,ru,t,showVolumes=true) {
   if(!img || !img.complete || !img.naturalWidth) return;
   const {cv,area:[ox,oy,w,h]}=texture(img,scene);
   const scale=scene===1 ? 1.10 : 1.52;
@@ -309,10 +309,34 @@ function imageAnatomy(c,img,scene,phase,u,lv,ru,t) {
     plaque(c,24,62,73,36,ru?'Клапан аорты':'Aortic valve',8.5);
     c.fillStyle='#07151f';c.fillRect(225,38,69,20);
     c.fillStyle='#0a161e';c.fillRect(6,232,133,64);
-    label(c,(ru?'КДО  ':'EDV  ')+Math.round(lv.ed)+(ru?' мл':' mL'),14,255,12);
-    label(c,(ru?'КСО  ':'ESV  ')+Math.round(lv.es)+(ru?' мл':' mL'),14,277,12,colors.gold);
+    if(showVolumes){
+      label(c,(ru?'КДО  ':'EDV  ')+Math.round(lv.ed)+(ru?' мл':' mL'),14,255,12);
+      label(c,(ru?'КСО  ':'ESV  ')+Math.round(lv.es)+(ru?' мл':' mL'),14,277,12,colors.gold);
+    }
   }
   c.restore();
+}
+
+// The PLR views use the practice patient's chamber index and forward stroke volume.
+export function practiceLV(c,img,t,state,lang) {
+  const phase=(t/.84)%1;
+  const ed=85+80*state.lvSize, es=ed-state.sv;
+  const fraction=phase<.46?smooth(phase/.46):phase<.53?1:phase<.84?(1+Math.cos(Math.PI*(phase-.53)/.31))/2:0;
+  c.save();c.beginPath();c.rect(0,0,213,190);c.clip();
+  c.translate(-32,-24);c.scale(.45,.45);
+  imageAnatomy(c,img,2,phase,0,{ed,es,v:es+fraction*state.sv},lang==='ru',t,false);
+  c.restore();
+  const x=222, width=166, baseline=148, duration=.31*.84;
+  label(c,lang==='ru'?'Допплер ВТЛЖ':'LVOT Doppler',x,40,16,colors.ink);
+  label(c,lang==='ru'?'Скорость, см/с':'Velocity, cm/s',x,61,11,colors.muted);
+  const curve=[];
+  for(let i=0;i<=width;i++){
+    const beat=(((t-(1-i/width)*1.7)/.84)%1+1)%1;
+    const speed=beat>=.53&&beat<.84?Math.sin(Math.PI*(beat-.53)/.31)*state.vti*Math.PI/(2*duration):0;
+    curve.push([x+i,baseline-.72*speed]);
+  }
+  line(c,[[x,baseline],[x+width,baseline]],colors.line);
+  line(c,curve,'#89d7df',2);
 }
 
 function charts(c,scene,u,phase,ru,referenceU=0) {

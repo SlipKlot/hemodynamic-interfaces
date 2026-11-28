@@ -2,6 +2,8 @@ const storageKey = 'kontur-language';
 const bindings = [];
 for (const [selector, attribute, datasetKey] of [
   ['[data-en]', null, 'en'],
+  ['[data-en-src]', 'src', 'enSrc'],
+  ['[data-en-href]', 'href', 'enHref'],
   ['[data-en-alt]', 'alt', 'enAlt'],
   ['[data-en-aria]', 'aria-label', 'enAria'],
 ]) {

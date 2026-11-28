@@ -53,21 +53,16 @@ function ejection(phase) {
   const p = ((phase % 1) + 1) % 1;
   return p > .225 && p < .565 ? Math.sin(Math.PI * (p - .225) / .34) : 0;
 }
-function rvScene(c, t, load, lang, img) {
-  const txt = (ru,en) => tr(lang,ru,en);
-  const phase = ((t * 1.2) % 1 + 1) % 1;
-  const shortening = smooth((phase - .19) / .375) * (1 - smooth((phase - .565) / .32));
+function shortAxis(c,img,load,shortening,lang,chamberShift) {
+  const txt=(ru,en)=>tr(lang,ru,en);
   const texture = echoTexture(img);
-  panel(c, 16, 16, 515, 466); panel(c, 542, 16, 442, 466);
-  label(c, 32, 49, txt('Короткая ось · середина ЛЖ', 'Short axis · mid left ventricle'), 23);
-  c.fillStyle = '#04090f'; c.fillRect(32, 68, 483, 336);
   const dx = 57, dy = 73, sx = 1.23, sy = 1.06;
   if (texture) {
     // A row-wise displacement field pins both outer borders while the septal
     // and lateral wall move. Adjacent rows share the same tissue texture.
     for (let row = 0; row < texture.height; row += 2) {
       const local = Math.exp(-.5 * ((row - 168) / 49) ** 2);
-      const bow = local * (load * (8 + 19 * shortening) + 4 * shortening);
+      const bow = local * (chamberShift + load * (8 + 19 * shortening) + 4 * shortening);
       const lateral = -local * 10 * shortening;
       const cuts = [0, 70, 150, 241, 305, 353];
       const warp = [0, 0, bow, .3 * bow + lateral * .35, lateral, 0];
@@ -80,6 +75,24 @@ function rvScene(c, t, load, lang, img) {
   }
   label(c, dx+119*sx, dy+124*sy, txt('ПЖ','RV'), 17, C.white, 650);
   label(c, dx+220*sx, dy+181*sy, txt('ЛЖ','LV'), 17, C.white, 650);
+}
+
+export function practiceRV(c,img,t,state,lang,profile) {
+  const phase=(t/.84)%1;
+  const shortening=smooth((phase-.46)/.38)*(1-smooth((phase-.84)/.16));
+  c.save();c.translate(44,-40);c.scale(.57,.57);
+  shortAxis(c,img,profile==='rv'?1:0,shortening,lang,(state.rvSize-.42)*42);
+  c.restore();
+}
+
+function rvScene(c, t, load, lang, img) {
+  const txt = (ru,en) => tr(lang,ru,en);
+  const phase = ((t * 1.2) % 1 + 1) % 1;
+  const shortening = smooth((phase - .19) / .375) * (1 - smooth((phase - .565) / .32));
+  panel(c, 16, 16, 515, 466); panel(c, 542, 16, 442, 466);
+  label(c, 32, 49, txt('Короткая ось · середина ЛЖ', 'Short axis · mid left ventricle'), 23);
+  c.fillStyle = '#04090f'; c.fillRect(32, 68, 483, 336);
+  shortAxis(c,img,load,shortening,lang,0);
   label(c, 32, 435, txt('Нагрузка на ПЖ','RV load'), 18, C.muted);
   c.fillStyle = C.line; c.fillRect(32,452,468,5);
   c.fillStyle = C.gold; c.fillRect(32,452,468*load,5); dot(c,32+468*load,454.5,5,C.gold);
